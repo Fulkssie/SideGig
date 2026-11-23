@@ -1,0 +1,15 @@
+@model IReadOnlyList<Report>
+@{
+    ViewData["Title"] = "Safety reports";
+}
+<section class="page-intro"><p class="eyebrow">Moderation tools</p><h1>Safety reports<span class="accent-dot">.</span></h1><p>Review reports submitted by students in the community.</p></section>
+@if (!Model.Any()) { <div class="empty-state"><h3>All clear.</h3><p>New reports will show here.</p></div> }
+else
+{
+    <div class="row g-3">@foreach (var report in Model)
+    {
+        <div class="col-md-6"><article class="detail-panel h-100"><div class="d-flex justify-content-between"><span class="category-pill">@report.Status</span><span class="small text-secondary">@report.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span></div><h2 class="mt-3">@(report.Gig?.Title ?? "User report")</h2><p>@report.Reason</p><p class="small text-secondary">Filed by @(report.Reporter?.DisplayName ?? report.Reporter?.Email ?? "student")</p>
+            @if (report.Status != ReportStatus.Resolved) { <form asp-action="Resolve" asp-route-id="@report.Id" method="post"><button class="btn btn-primary">Mark resolved</button></form> }
+        </article></div>
+    }</div>
+}

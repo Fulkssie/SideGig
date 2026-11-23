@@ -1,0 +1,8 @@
+@model Gig
+<article class="gig-card h-100">
+    <div class="d-flex justify-content-between align-items-start"><span class="category-pill">@Model.Category</span><span class="gig-pay">$@Model.Pay.ToString("0.##")</span></div>
+    <h3><a asp-controller="Gigs" asp-action="Details" asp-route-id="@Model.Id">@Model.Title</a></h3>
+    <p class="gig-description">@Model.Description</p>
+    <div class="gig-meta"><span>⌖ @Model.Location</span><span>@(Model.Deadline?.ToString("MMM d") ?? "Flexible")</span></div>
+    <div class="gig-card-foot"><span>Posted by @(Model.Poster?.DisplayName ?? "a student")</span><a asp-controller="Gigs" asp-action="Details" asp-route-id="@Model.Id" aria-label="View @Model.Title">↗</a></div>
+</article>

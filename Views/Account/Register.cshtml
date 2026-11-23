@@ -1,0 +1,17 @@
+@model RegisterViewModel
+@{
+    ViewData["Title"] = "Join SideGig";
+}
+<section class="form-page narrow-form"><p class="eyebrow">Welcome to the community</p><h1>Make campus work for you<span class="accent-dot">.</span></h1><p class="text-secondary">Create your student account to find gigs and lend a hand.</p>
+    <form asp-action="Register" method="post" class="form-panel">
+        <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+        <div class="mb-3"><label asp-for="DisplayName" class="form-label">Name</label><input asp-for="DisplayName" class="form-control" autocomplete="name" /><span asp-validation-for="DisplayName" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="Email" class="form-label">University email</label><input asp-for="Email" class="form-control" autocomplete="email" /><span asp-validation-for="Email" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="UniversityId" class="form-label">Campus (optional)</label><select asp-for="UniversityId" asp-items="ViewBag.Universities" class="form-select"><option value="">Choose a campus</option></select><span asp-validation-for="UniversityId" class="text-danger"></span><div class="form-text">If selected, your email must match the campus domain.</div></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" /><span asp-validation-for="Password" class="text-danger"></span></div>
+        <div class="mb-3"><label asp-for="ConfirmPassword" class="form-label">Confirm password</label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+        <button class="btn btn-primary w-100">Create account</button>
+        <p class="small text-center mt-3 mb-0">Already joined? <a asp-action="Login">Log in</a></p>
+    </form>
+</section>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

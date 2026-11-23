@@ -1,0 +1,7 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+}
+<section class="form-page narrow-form"><p class="eyebrow">Your campus identity</p><h1>My profile<span class="accent-dot">.</span></h1><div class="profile-rating"><strong>@(Model.ReviewCount == 0 ? "New here" : $"{Model.AverageRating:0.0} ★")</strong><span>@Model.ReviewCount community review(s)</span></div>
+    <form asp-action="Update" method="post" class="form-panel"><div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div><div class="mb-3"><label asp-for="DisplayName" class="form-label">Name shown to students</label><input asp-for="DisplayName" class="form-control" /><span asp-validation-for="DisplayName" class="text-danger"></span></div><div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" readonly /></div><div class="mb-3"><label asp-for="UniversityId" class="form-label">Campus</label><select asp-for="UniversityId" asp-items="ViewBag.Universities" class="form-select"><option value="">No campus selected</option></select><span asp-validation-for="UniversityId" class="text-danger"></span></div><button class="btn btn-primary">Save profile</button></form>
+</section>

@@ -1,0 +1,5 @@
+@model University
+@{
+    ViewData["Title"] = "Add campus";
+}
+<section class="form-page narrow-form"><p class="eyebrow">Moderation tools</p><h1>Add campus<span class="accent-dot">.</span></h1><form asp-action="Create" method="post" class="form-panel"><div asp-validation-summary="ModelOnly" class="text-danger"></div><div class="mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger"></span></div><div class="mb-3"><label asp-for="EmailDomain" class="form-label">Student email domain</label><div class="input-group"><span class="input-group-text">@@</span><input asp-for="EmailDomain" class="form-control" placeholder="school.edu" /></div><span asp-validation-for="EmailDomain" class="text-danger"></span></div><button class="btn btn-primary">Save campus</button> <a asp-action="Index" class="btn btn-light border">Cancel</a></form></section>

@@ -1,0 +1,9 @@
+@model IReadOnlyList<University>
+@{
+    ViewData["Title"] = "Campuses";
+}
+<section class="page-intro"><p class="eyebrow">Moderation tools</p><h1>Campus directory<span class="accent-dot">.</span></h1><p>Domains here are used to check optional campus affiliation at signup.</p></section>
+<div class="d-flex justify-content-end mb-3"><a asp-action="Create" class="btn btn-primary">Add campus</a></div>
+<div class="table-responsive bg-white rounded-4 border"><table class="table align-middle mb-0"><thead><tr><th scope="col">Campus</th><th scope="col">Email domain</th><th scope="col">Students</th><th scope="col">Actions</th></tr></thead><tbody>
+@foreach (var campus in Model) { <tr><td>@campus.Name</td><td>@@@campus.EmailDomain</td><td>@campus.Students.Count</td><td><a asp-action="Edit" asp-route-id="@campus.Id">Edit</a> <form asp-action="Delete" asp-route-id="@campus.Id" method="post" class="d-inline" onsubmit="return confirm('Remove this campus? Student accounts will lose the campus link.')"><button class="btn btn-sm btn-link text-danger">Delete</button></form></td></tr> }
+</tbody></table></div>

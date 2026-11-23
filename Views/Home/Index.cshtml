@@ -1,0 +1,44 @@
+@model IReadOnlyList<Gig>
+@{
+    ViewData["Title"] = "Home Page";
+}
+
+<div class="text-center py-5">
+    <h1 class="display-4">SideGig</h1>
+    <p class="lead">Find a little help, lend a hand, and earn on your own schedule.</p>
+    <p>SideGig connects students with short jobs and opportunities around campus.</p>
+    <p class="mt-4">
+        <a class="btn btn-primary" asp-controller="Gigs" asp-action="Index">Explore gigs</a>
+        <a class="btn btn-outline-secondary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
+    </p>
+</div>
+
+<section class="mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Recent gigs</h2>
+        <a asp-controller="Gigs" asp-action="Index">View all gigs</a>
+    </div>
+    @if (!Model.Any())
+    {
+        <p>No gigs have been posted yet. Sign in to post the first one.</p>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var gig in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <span class="badge bg-secondary">@gig.Category</span>
+                            <h3 class="h5 mt-2"><a asp-controller="Gigs" asp-action="Details" asp-route-id="@gig.Id">@gig.Title</a></h3>
+                            <p>@gig.Description</p>
+                            <p class="mb-1"><strong>Pay:</strong> $@gig.Pay.ToString("0.##")</p>
+                            <p class="mb-0"><strong>Location:</strong> @gig.Location</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</section>

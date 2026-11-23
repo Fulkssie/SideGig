@@ -1,0 +1,74 @@
+@model Gig
+@using System.Security.Claims
+@{
+    ViewData["Title"] = Model.Title;
+    var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isPoster = userId == Model.PosterId;
+    var isWorker = userId == Model.AcceptedStudentId;
+    var canReview = Model.Status == GigStatus.Completed && (isPoster || isWorker);
+}
+<a class="back-link" asp-action="Index">← All gigs</a>
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <article class="detail-panel">
+            <div class="d-flex justify-content-between gap-3"><span class="category-pill">@Model.Category</span><span class="status-pill">@Model.Status</span></div>
+            <h1 class="detail-title">@Model.Title</h1><p class="detail-byline">Posted by @(Model.Poster?.DisplayName ?? "a student") · @Model.PostedAt.ToLocalTime().ToString("MMM d")</p>
+            <div class="detail-facts"><div><span>Pay</span><strong>$@Model.Pay.ToString("0.##")</strong></div><div><span>Location</span><strong>@Model.Location</strong></div><div><span>Deadline</span><strong>@(Model.Deadline?.ToString("MMM d, yyyy") ?? "Flexible")</strong></div></div>
+            <h2>About this gig</h2><p class="detail-description">@Model.Description</p>
+            @if (isPoster && Model.Status == GigStatus.Open)
+            {
+                <div class="d-flex gap-2 mt-4"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-dark">Edit gig</a><form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Remove this gig?')"><button class="btn btn-outline-danger">Delete</button></form></div>
+            }
+            @if (Model.Status == GigStatus.InProgress && (isPoster || isWorker))
+            {
+                <form asp-action="Complete" asp-route-id="@Model.Id" method="post" class="mt-4"><button class="btn btn-primary">Mark gig complete</button></form>
+            }
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <form asp-controller="Reports" asp-action="Create" method="post" class="report-form mt-5"><input type="hidden" name="gigId" value="@Model.Id" /><label for="reportReason" class="form-label small">Report a safety concern</label><div class="d-flex gap-2"><input id="reportReason" name="reason" class="form-control" maxlength="500" required placeholder="Briefly describe the concern" /><button class="btn btn-outline-secondary" type="submit">Report</button></div></form>
+            }
+        </article>
+        <section class="section-block reviews-block"><h2>Community reviews</h2>
+            @if (Model.Reviews.Any()) { @foreach (var review in Model.Reviews) { <div class="review-row"><strong>@review.Rating / 5 ★</strong><span>@(review.Author?.DisplayName ?? "Student") · @review.Comment</span></div> } }
+            else { <p class="text-secondary">Reviews appear after a gig is completed.</p> }
+            @if (canReview)
+            {
+                <form asp-controller="Reviews" asp-action="Create" method="post" class="form-panel mt-3"><input type="hidden" name="gigId" value="@Model.Id" /><label for="Rating" class="form-label">Your rating</label><select id="Rating" name="Rating" class="form-select mb-2"><option value="5">5 - Great experience</option><option value="4">4 - Good experience</option><option value="3">3 - Okay</option><option value="2">2 - Needs improvement</option><option value="1">1 - Poor experience</option></select><label for="Comment" class="form-label">Comment (optional)</label><textarea id="Comment" name="Comment" maxlength="500" class="form-control mb-2" rows="2"></textarea><button class="btn btn-primary">Leave review</button></form>
+            }
+        </section>
+        @if (Model.Status == GigStatus.InProgress && (isPoster || isWorker))
+        {
+            <section class="section-block"><h2>Coordinate the details</h2><div class="message-list" data-message-list data-current-user="@userId">
+                @foreach (var message in Model.Messages.OrderBy(m => m.SentAt)) { <p class="message-bubble @(message.SenderId == userId ? "mine" : "theirs")">@message.Body <small>@message.SentAt.ToLocalTime().ToString("h:mm tt")</small></p> }
+            </div><form data-message-form data-endpoint="/api/gigs/@Model.Id/messages" class="mt-2">@Html.AntiForgeryToken()<label for="messageBody" class="visually-hidden">Message</label><div class="d-flex gap-2"><input id="messageBody" name="Body" class="form-control" maxlength="1000" required placeholder="Write a message…" /><button class="btn btn-primary">Send</button></div><p class="small mt-2" data-message-status role="status"></p></form></section>
+        }
+    </div>
+    <aside class="col-lg-4">
+        @if (Model.Status == GigStatus.Open && !isPoster)
+        {
+            <div class="apply-panel"><p class="eyebrow">Interested?</p><h2>Send a bid</h2>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form data-bid-form data-endpoint="/api/gigs/@Model.Id/bids">
+                        @Html.AntiForgeryToken()
+                        <label for="Offer" class="form-label">Your offer ($)</label><input id="Offer" name="Offer" class="form-control mb-3" type="number" min="0" max="10000" step="0.50" value="@Model.Pay" required />
+                        <label for="Message" class="form-label">A short note</label><textarea id="Message" name="Message" class="form-control mb-3" rows="3" maxlength="400" placeholder="Tell the poster why you’re a good fit."></textarea>
+                        <button class="btn btn-primary w-100" type="submit">Send bid</button><p class="small mt-2 mb-0" data-bid-status role="status"></p>
+                    </form>
+                }
+                else { <p>Sign in to send the poster a bid.</p><a class="btn btn-primary w-100" asp-controller="Account" asp-action="Login">Log in to apply</a> }
+            </div>
+        }
+        @if (isPoster && Model.Status == GigStatus.Open)
+        {
+            <div class="apply-panel"><p class="eyebrow">Student interest</p><h2>@Model.Bids.Count bid(s)</h2>
+                @if (!Model.Bids.Any()) { <p class="text-secondary">New bids will show up here.</p> }
+                @foreach (var bid in Model.Bids.OrderByDescending(b => b.SubmittedAt))
+                {
+                    <div class="bid-row"><div><strong>@(bid.Student?.DisplayName ?? "Student")</strong><div class="small text-secondary">$@bid.Offer.ToString("0.##") · @bid.Status</div><p class="small mt-2">@bid.Message</p></div>@if (bid.Status == BidStatus.Pending) { <form asp-controller="Bids" asp-action="Accept" method="post"><input type="hidden" name="bidId" value="@bid.Id" /><input type="hidden" name="gigId" value="@Model.Id" /><button class="btn btn-sm btn-outline-dark">Choose</button></form> }</div>
+                }
+            </div>
+        }
+    </aside>
+</div>
+@section Scripts { <script src="~/js/gigs.js" asp-append-version="true"></script> }
