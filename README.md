@@ -1,76 +1,41 @@
-=================================================================
-                     SIDEGIG: CAMPUS GIG BOARD
-=================================================================
+====== SIDEGIG: CAMPUS GIG BOARD =============================================================================
+SETUP INSTRUCTIONS FOR NEW MACHINES
 
-SideGig is a web application for campus communities to post 
-gigs and find local help.
-
------------------------------------------------------------------
-QUICK START (How to run the project)
-
-
-This project uses SQLite, meaning you do NOT need to install 
-any database servers (like MySQL or PostgreSQL). Everything is 
-contained within the project folder.
+This project uses SQLite. You do not need to install any external
+database servers (like MySQL or PostgreSQL). All data is stored
+locally in a single file within the project folder.
 
 PREREQUISITES:
-* .NET 10 SDK installed on your computer.
-* ^ 10 NOT 11, 11 dev branches are weird for this project.
 
+.NET 10 SDK installed on your computer.
 STEPS TO RUN:
-1. Open a terminal in the project folder.
-2. Run the following commands in order:
 
-   dotnet ef database update
+Open a terminal in the project folder.
 
-   dotnet run
+Install the SQLite provider:
+Run the following command to ensure the SQLite driver is available:
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite
 
-3. Once the terminal shows the app is running, open your 
-   browser and go to the URL provided (usually: https://localhost:5111)
+Build and run the application:
+Run the following command:
+dotnet run
 
------------------------------------------------------------------
-🔑 TESTING THE MODERATOR ROLE
+Access the application:
+Open your web browser and navigate to the URL provided in the
+terminal (https://localhost:5111)
 
-By default, all registered users are "Students." To test 
-Moderator features (like managing Universities or Reports):
+Note: On the first run, the application will automatically create
+the database file (SideGig.db) and set up all necessary tables
+and the Moderator role.
 
-1. Register a new account via the website.
-2. In your terminal, run this command (replace with your email):
-   
-   dotnet user-secrets set "Moderation:Email" "your-email@example.com"
+MODERATOR CONFIGURATION
 
-3. Restart the app (Ctrl+C in terminal, then 'dotnet run' again).
-4. Log in with that email. You now have Moderator access!
+By default, all registered users are assigned the "Student" role.
+To assign the "Moderator" role to a specific user for testing:
 
------------------------------------------------------------------
-🧪 RECOMMENDED TEST SCENARIOS
-
-
-1. THE STUDENT FLOW:
-   - Register a user.
-   - Browse gigs and place a bid.
-   - Check the "Activity" page to see your bids.
-
-2. THE MODERATOR FLOW:
-   - Log in as Moderator.
-   - Go to the Universities page to create a new campus.
-   - Test the "Safe Delete": Try to delete a university that 
-     has students assigned to it. It should block you!
-
-3. THE DATA INTEGRITY TEST:
-   - Create a University with domain "school.edu".
-   - Register a user with "school.edu".
-   - Try to delete the university. The app should prevent 
-     this to protect the student's account data.
-
------------------------------------------------------------------
-📂 PROJECT STRUCTURE
------------------------------------------------------------------
-* Sidegig.db             -> The local SQLite database file.
-* Controllers/           -> Handles user requests and logic.
-* Data/                 -> Database context and relationships.
-* Models/               -> The data structures (User, Gig, etc.).
-* Views/                -> The HTML/Razor templates.
-* wwwroot/              -> CSS, JavaScript, and Images.
+Register an account through the web interface.
+In your terminal, set the moderator email using user-secrets: dotnet user-secrets set "Moderation:Email" "your-email@school.edu"
+Restart the application (Ctrl+C, then 'dotnet run').
+Log in with the account associated with that email.
 
 =================================================================
