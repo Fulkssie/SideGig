@@ -3,42 +3,45 @@
     ViewData["Title"] = "Home Page";
 }
 
-<div class="text-center py-5">
-    <h1 class="display-4">SideGig</h1>
-    <p class="lead">Find a little help, lend a hand, and earn on your own schedule.</p>
-    <p>SideGig connects students with short jobs and opportunities around campus.</p>
-    <p class="mt-4">
-        <a class="btn btn-primary" asp-controller="Gigs" asp-action="Index">Explore gigs</a>
-        <a class="btn btn-outline-secondary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
-    </p>
-</div>
-
-<section class="mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Recent gigs</h2>
-        <a asp-controller="Gigs" asp-action="Index">View all gigs</a>
-    </div>
-    @if (!Model.Any())
-    {
-        <p>No gigs have been posted yet. Sign in to post the first one.</p>
-    }
-    else
-    {
-        <div class="row">
-            @foreach (var gig in Model)
-            {
-                <div class="col-md-6 col-lg-4 mb-3">
-                    <div class="card h-100">
-                        <div class="card-body">
-                            <span class="badge bg-secondary">@gig.Category</span>
-                            <h3 class="h5 mt-2"><a asp-controller="Gigs" asp-action="Details" asp-route-id="@gig.Id">@gig.Title</a></h3>
-                            <p>@gig.Description</p>
-                            <p class="mb-1"><strong>Pay:</strong> $@gig.Pay.ToString("0.##")</p>
-                            <p class="mb-0"><strong>Location:</strong> @gig.Location</p>
-                        </div>
-                    </div>
+<section class="home-hero">
+    <div class="home-hero-copy">
+        <p class="eyebrow">Good things grow on campus</p>
+        <h1>A little help.<br />A little <span>extra.</span></h1>
+        <p>Find a hand when you need one, lend yours when you can, and make campus life work a little better for
+            everyone.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" asp-controller="Gigs" asp-action="Index">Explore gigs <span
+                    aria-hidden="true">→</span></a>
+                    <a class="btn hero-secondary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
                 </div>
-            }
-        </div>
-    }
-</section>
+            </div>
+        </section>
+
+        <section class="home-section">
+            <div class="home-section-heading">
+                <div>
+                    <p class="eyebrow">Fresh opportunities</p>
+                    <h2>Recent gigs</h2>
+                </div>
+                <a class="text-link" asp-controller="Gigs" asp-action="Index">View all gigs <span
+                    aria-hidden="true">→</span></a>
+                </div>
+                @if (!Model.Any())
+                {
+                    <div class="home-empty">
+                        <p>No gigs have been posted yet. Be the first to share an opportunity.</p>
+                        <a class="btn btn-primary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
+                    </div>
+                }
+                else
+                {
+                    <div class="row g-3">
+                        @foreach (var gig in Model)
+                        {
+                            <div class="col-md-6 col-lg-4">
+                                <partial name="_GigCard" model="gig" />
+                            </div>
+                        }
+                    </div>
+                }
+            </section>

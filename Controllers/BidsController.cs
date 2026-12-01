@@ -21,17 +21,17 @@ public class BidsController(SideGigContext db) : Controller
 
         // 2. Validation checks
         if (gig is null || bid is null) return NotFound();
-        
-        if (gig.PosterId != User.FindFirstValue(ClaimTypes.NameIdentifier)) 
+
+        if (gig.PosterId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
-        if (gig.Status != GigStatus.Open || bid.Status != BidStatus.Pending) 
+        if (gig.Status != GigStatus.Open || bid.Status != BidStatus.Pending)
             return BadRequest("The gig or bid is no longer active.");
 
         // 3. Perform the business logic
         // Update the winning bid
         bid.Status = BidStatus.Accepted;
-        
+
         // Update the gig status and link the student
         gig.AcceptedStudentId = bid.StudentId;
         gig.Status = GigStatus.InProgress;

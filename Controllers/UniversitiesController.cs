@@ -18,7 +18,7 @@ public class UniversitiesController(SideGigContext db) : Controller
             .Include(u => u.Students)
             .OrderBy(u => u.Name)
             .ToListAsync();
-            
+
         return View(universities);
     }
 
@@ -32,12 +32,12 @@ public class UniversitiesController(SideGigContext db) : Controller
         // Clean the domain: " @School.edu " -> "school.edu"
         model.EmailDomain = model.EmailDomain.Trim().TrimStart('@').ToLowerInvariant();
 
-        if (!ModelState.IsValid) 
+        if (!ModelState.IsValid)
             return View(model);
 
         db.Universities.Add(model);
         await db.SaveChangesAsync();
-        
+
         TempData["Notice"] = "University added successfully.";
         return RedirectToAction(nameof(Index));
     }
@@ -47,7 +47,7 @@ public class UniversitiesController(SideGigContext db) : Controller
     {
         var campus = await db.Universities.FindAsync(id);
         if (campus is null) return NotFound();
-        
+
         return View(campus);
     }
 
@@ -64,7 +64,7 @@ public class UniversitiesController(SideGigContext db) : Controller
         // 2. Clean the incoming data
         model.EmailDomain = model.EmailDomain.Trim().TrimStart('@').ToLowerInvariant();
 
-        if (!ModelState.IsValid) 
+        if (!ModelState.IsValid)
             return View(model);
 
         // 3. Update ONLY the fields allowed to be edited
@@ -74,31 +74,31 @@ public class UniversitiesController(SideGigContext db) : Controller
 
         // 4. Save changes to the tracked entity
         await db.SaveChangesAsync();
-        
+
         TempData["Notice"] = "University updated successfully.";
         return RedirectToAction(nameof(Index));
     }
 
     [HttpPost, ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
-{
-    var campus = await db.Universities.FindAsync(id);
-    if (campus is null) return NotFound();
-
-    // Correctly checking the Users table (ApplicationUser) for the UniversityId
-    bool hasStudents = await db.Users.AnyAsync(u => u.UniversityId == id);
-
-    if (hasStudents)
     {
-        TempData["Error"] = "Cannot delete a university that still has students assigned to it.";
-        return RedirectToAction(nameof(Index));
-    }
+        var campus = await db.Universities.FindAsync(id);
+        if (campus is null) return NotFound();
 
-    db.Universities.Remove(campus);
-    await db.SaveChangesAsync();
-    
-    TempData["Notice"] = "University removed.";
-    return RedirectToAction(nameof(Index));
+        // Correctly checking the Users table (ApplicationUser) for the UniversityId
+        bool hasStudents = await db.Users.AnyAsync(u => u.UniversityId == id);
+
+        if (hasStudents)
+        {
+            TempData["Error"] = "Cannot delete a university that still has students assigned to it.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        db.Universities.Remove(campus);
+        await db.SaveChangesAsync();
+
+        TempData["Notice"] = "University removed.";
+        return RedirectToAction(nameof(Index));
     }
 
 }

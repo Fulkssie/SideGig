@@ -41,8 +41,8 @@ public class ReportsController(SideGigContext db) : Controller
         TempData["Notice"] = "Your report was sent to the moderation team.";
 
         // Determine where to send the user back to
-        string returnUrl = gigId.HasValue 
-            ? Url.Action(nameof(GigsController.Details), "Gigs", new { id = gigId })! 
+        string returnUrl = gigId.HasValue
+            ? Url.Action(nameof(GigsController.Details), "Gigs", new { id = gigId })!
             : Url.Action(nameof(GigsController.Index), "Gigs")!;
 
         return Redirect(returnUrl);
@@ -68,7 +68,7 @@ public class ReportsController(SideGigContext db) : Controller
     public async Task<IActionResult> Resolve(int id)
     {
         var report = await db.Reports.FindAsync(id);
-        if (report is null) 
+        if (report is null)
             return NotFound();
 
         report.Status = ReportStatus.Resolved;

@@ -23,7 +23,7 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
         if (gig is null) return NotFound();
 
         // Only participants in an "InProgress" gig can read messages
-        bool isParticipant = gig.Status == GigStatus.InProgress && 
+        bool isParticipant = gig.Status == GigStatus.InProgress &&
                              (gig.PosterId == userId || gig.AcceptedStudentId == userId);
 
         if (!isParticipant) return Forbid();
@@ -31,12 +31,12 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
         var messages = await db.Messages
             .Where(m => m.GigId == gigId)
             .OrderBy(m => m.SentAt)
-            .Select(m => new 
-            { 
-                m.Id, 
-                m.Body, 
-                m.SenderId, 
-                m.SentAt 
+            .Select(m => new
+            {
+                m.Id,
+                m.Body,
+                m.SenderId,
+                m.SentAt
             })
             .ToListAsync();
 
@@ -54,33 +54,33 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
         if (gig is null) return NotFound();
 
         // Security check: Is the user actually part of this active gig?
-        bool isParticipant = gig.Status == GigStatus.InProgress && 
+        bool isParticipant = gig.Status == GigStatus.InProgress &&
                              (gig.PosterId == userId || gig.AcceptedStudentId == userId);
 
         if (!isParticipant) return Forbid();
 
         // Determine who the recipient is (The other person in the chat)
         var recipientId = userId == gig.PosterId ? gig.AcceptedStudentId : gig.PosterId;
-        
+
         if (recipientId == null) return Conflict("No recipient found for this gig.");
 
-        var message = new Message 
-        { 
-            GigId = gigId, 
-            SenderId = userId, 
-            RecipientId = recipientId, 
-            Body = input.Body.Trim() 
+        var message = new Message
+        {
+            GigId = gigId,
+            SenderId = userId,
+            RecipientId = recipientId,
+            Body = input.Body.Trim()
         };
 
         db.Messages.Add(message);
         await db.SaveChangesAsync();
 
-        return Created($"/api/gigs/{gigId}/messages/{message.Id}", new 
-        { 
-            message.Id, 
-            message.Body, 
-            message.SenderId, 
-            message.SentAt 
+        return Created($"/api/gigs/{gigId}/messages/{message.Id}", new
+        {
+            message.Id,
+            message.Body,
+            message.SenderId,
+            message.SentAt
         });
     }
 
@@ -95,12 +95,12 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
         if (message is null) return NotFound();
 
         // Only the person who wrote the message can edit it
-        if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier)) 
+        if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
         message.Body = input.Body.Trim();
         await db.SaveChangesAsync();
-        
+
         return NoContent();
     }
 
@@ -113,12 +113,12 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
         if (message is null) return NotFound();
 
         // Only the sender can delete their own message
-        if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier)) 
+        if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
         db.Messages.Remove(message);
         await db.SaveChangesAsync();
-        
+
         return NoContent();
     }
 }

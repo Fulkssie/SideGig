@@ -162,12 +162,12 @@ public class GigsController(SideGigContext db) : Controller
         if (gig is null) return NotFound();
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        
+
         // Only the poster or the student can mark a gig as complete
-        if (gig.PosterId != userId && gig.AcceptedStudentId != userId) 
+        if (gig.PosterId != userId && gig.AcceptedStudentId != userId)
             return Forbid();
 
-        if (gig.Status != GigStatus.InProgress) 
+        if (gig.Status != GigStatus.InProgress)
             return BadRequest("Only in-progress gigs can be completed.");
 
         gig.Status = GigStatus.Completed;

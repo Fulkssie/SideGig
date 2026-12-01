@@ -22,7 +22,7 @@ public class Bid
 {
     // --- Primary Key ---
     public int Id { get; set; }
-    
+
     [Required(ErrorMessage = "An offer amount is required.")]
     [Range(0.01, 10000.00, ErrorMessage = "Offer must be between $0.01 and $10,000.00.")]
     [Column(TypeName = "decimal(18, 2)")]
@@ -39,7 +39,7 @@ public class Bid
     // --- Relationships
     [Required]
     public int GigId { get; set; }
-    
+
     public Gig? Gig { get; set; }
 
     [Required]

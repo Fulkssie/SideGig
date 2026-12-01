@@ -23,7 +23,7 @@ public class ApplicationUser : IdentityUser
     /// This is optional in case the user hasn't verified their school yet.
     /// </summary>
     public int? UniversityId { get; set; }
-    
+
     public University? University { get; set; }
 
     // --- Activity Collections (Navigation Properties) ---

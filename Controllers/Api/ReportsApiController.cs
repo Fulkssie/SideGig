@@ -104,7 +104,7 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
 
         report.Status = status;
         await db.SaveChangesAsync();
-        
+
         return NoContent();
     }
 
@@ -123,7 +123,7 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
 
         db.Reports.Remove(report);
         await db.SaveChangesAsync();
-        
+
         return NoContent();
     }
 }

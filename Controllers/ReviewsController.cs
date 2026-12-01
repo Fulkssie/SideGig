@@ -43,9 +43,9 @@ public class ReviewsController(SideGigContext db) : Controller
         }
 
         // 4. Prevent Duplicate Reviews
-        bool alreadyReviewed = await db.Reviews.AnyAsync(r => 
-            r.GigId == gigId && 
-            r.AuthorId == userId && 
+        bool alreadyReviewed = await db.Reviews.AnyAsync(r =>
+            r.GigId == gigId &&
+            r.AuthorId == userId &&
             r.SubjectId == subjectId);
 
         if (alreadyReviewed)

@@ -2,17 +2,62 @@
 @{
     ViewData["Title"] = "My activity";
 }
-<section class="page-intro"><p class="eyebrow">Your SideGig snapshot</p><h1>My activity<span class="accent-dot">.</span></h1><p>Keep an eye on the gigs you’ve posted and the bids you’ve sent.</p></section>
-<section class="section-block"><div class="section-heading"><h2>Gigs I posted</h2><a class="text-link" asp-controller="Gigs" asp-action="Create">+ New gig</a></div>
-    @if (!Model.PostedGigs.Any()) { <p class="empty-state">Your posts will show here.</p> }
-    else { <div class="row g-3">@foreach (var gig in Model.PostedGigs) { <div class="col-md-6 col-lg-4"><partial name="_GigCard" model="gig" /></div> }</div> }
+<section class="page-intro">
+    <p class="eyebrow">Your SideGig snapshot</p>
+    <h1>My activity<span class="accent-dot">.</span></h1>
+    <p>Keep an eye on the gigs you’ve posted and the bids you’ve sent.</p>
 </section>
-<section class="section-block"><div class="section-heading"><h2>Bids I sent</h2></div>
-    @if (!Model.MyBids.Any()) { <p class="empty-state">Your applications will show here.</p> }
+<section class="section-block">
+    <div class="section-heading">
+        <h2>Gigs I posted</h2><a class="text-link" asp-controller="Gigs" asp-action="Create">+ New gig</a>
+    </div>
+    @if (!Model.PostedGigs.Any())
+    {
+        <p class="empty-state">Your posts will show here.</p>
+    }
     else
     {
-        <div class="table-responsive bg-white rounded-4 border"><table class="table align-middle mb-0"><thead><tr><th scope="col">Gig</th><th scope="col">My offer</th><th scope="col">Status</th><th scope="col">Sent</th></tr></thead><tbody>
-        @foreach (var bid in Model.MyBids) { <tr><td><a asp-controller="Gigs" asp-action="Details" asp-route-id="@bid.GigId">@bid.Gig?.Title</a></td><td>$@bid.Offer.ToString("0.##")</td><td>@bid.Status</td><td>@bid.SubmittedAt.ToLocalTime().ToString("MMM d")</td></tr> }
-        </tbody></table></div>
+
+        <div class="row g-3">@foreach (var gig in Model.PostedGigs) {
+            <div class="col-md-6 col-lg-4">
+                <partial name="_GigCard" model="gig" />
+            </div>
+        }
+    </div>
+}
+</section>
+<section class="section-block">
+    <div class="section-heading">
+        <h2>Bids I sent</h2>
+    </div>
+    @if (!Model.MyBids.Any())
+    {
+        <p class="empty-state">Your applications will show here.</p>
+    }
+    else
+    {
+        <div class="table-responsive bg-white rounded-4 border">
+            <table class="table align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">Gig</th>
+                        <th scope="col">My offer</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Sent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var bid in Model.MyBids)
+                    {
+                        <tr>
+                            <td><a asp-controller="Gigs" asp-action="Details" asp-route-id="@bid.GigId">@bid.Gig?.Title</a></td>
+                            <td>$@bid.Offer.ToString("0.##")</td>
+                            <td>@bid.Status</td>
+                            <td>@bid.SubmittedAt.ToLocalTime().ToString("MMM d")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
     }
 </section>

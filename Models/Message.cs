@@ -23,16 +23,16 @@ public class Message
 
     [Required]
     public int GigId { get; set; }
-    
+
     public Gig? Gig { get; set; }
 
     [Required]
     public string SenderId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Sender { get; set; }
 
     [Required]
     public string RecipientId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Recipient { get; set; }
 }

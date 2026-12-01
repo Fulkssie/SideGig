@@ -1,2 +1,29 @@
 ﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // jQuery Validate counts trailing decimal zeroes when checking a numeric step.
+    $.validator.methods.step = function (value, element, param) {
+        var optional = this.optional(element);
+        if (optional) {
+            return optional;
+        }
+
+        var numericValue = Number(value);
+        var numericStep = Number(param);
+        if (!Number.isFinite(numericValue) || !Number.isFinite(numericStep) || numericStep <= 0) {
+            return false;
+        }
+
+        var decimalPlaces = function (number) {
+            var parts = String(number).toLowerCase().split("e");
+            var exponent = parts.length > 1 ? Number(parts[1]) : 0;
+            var fractionDigits = (parts[0].split(".")[1] || "").length;
+            return Math.max(0, fractionDigits - exponent);
+        };
+        var precision = Math.max(decimalPlaces(value), decimalPlaces(param));
+        var scale = Math.pow(10, precision);
+        var scaledValue = Math.round(numericValue * scale);
+        var scaledStep = Math.round(numericStep * scale);
+        return Number.isFinite(scaledValue) && scaledStep > 0 && scaledValue % scaledStep === 0;
+    };
+</script>

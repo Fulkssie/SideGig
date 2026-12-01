@@ -24,21 +24,21 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
     public async Task<IActionResult> GetAll()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        
+
         // We project into an anonymous object so we don't accidentally 
         // expose sensitive data or cause circular reference errors during JSON serialization.
         var bids = await db.Bids
             .Where(b => b.StudentId == userId || b.Gig!.PosterId == userId)
-            .Select(b => new 
-            { 
-                b.Id, 
-                b.GigId, 
-                GigTitle = b.Gig!.Title, 
-                b.StudentId, 
-                b.Offer, 
-                b.Message, 
-                Status = b.Status.ToString(), 
-                b.SubmittedAt 
+            .Select(b => new
+            {
+                b.Id,
+                b.GigId,
+                GigTitle = b.Gig!.Title,
+                b.StudentId,
+                b.Offer,
+                b.Message,
+                Status = b.Status.ToString(),
+                b.SubmittedAt
             })
             .OrderByDescending(b => b.SubmittedAt)
             .ToListAsync();
@@ -53,20 +53,20 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
     public async Task<IActionResult> Get(int id)
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        
+
         var bid = await db.Bids
             .Include(b => b.Gig)
             .Where(b => b.Id == id && (b.StudentId == userId || b.Gig!.PosterId == userId))
-            .Select(b => new 
-            { 
-                b.Id, 
-                b.GigId, 
-                GigTitle = b.Gig!.Title, 
-                b.StudentId, 
-                b.Offer, 
-                b.Message, 
-                Status = b.Status.ToString(), 
-                b.SubmittedAt 
+            .Select(b => new
+            {
+                b.Id,
+                b.GigId,
+                GigTitle = b.Gig!.Title,
+                b.StudentId,
+                b.Offer,
+                b.Message,
+                Status = b.Status.ToString(),
+                b.SubmittedAt
             })
             .FirstOrDefaultAsync();
 
@@ -84,20 +84,20 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
             return BadRequest("Invalid status provided.");
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        
+
         // We need to include the Gig because the status change might affect the Gig (e.g., Accept)
         var bid = await db.Bids
             .Include(b => b.Gig)
             .FirstOrDefaultAsync(b => b.Id == id);
 
-        if (bid is null || bid.Gig is null) 
+        if (bid is null || bid.Gig is null)
             return NotFound();
 
         // 2. Handle Student Withdrawal
         if (newStatus == BidStatus.Withdrawn)
         {
             // Only the student who made the bid can withdraw it, and only if it's still pending
-            if (bid.StudentId != userId || bid.Status != BidStatus.Pending) 
+            if (bid.StudentId != userId || bid.Status != BidStatus.Pending)
                 return Forbid();
 
             bid.Status = BidStatus.Withdrawn;
@@ -106,10 +106,10 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
         else
         {
             // Only the Gig Poster can change the status of a bid they received
-            if (bid.Gig.PosterId != userId) 
+            if (bid.Gig.PosterId != userId)
                 return Forbid();
 
-            if (bid.Status != BidStatus.Pending) 
+            if (bid.Status != BidStatus.Pending)
                 return Conflict("Cannot change status of a completed or withdrawn bid.");
 
             // If the poster is accepting this bid
@@ -156,11 +156,11 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         var bid = await db.Bids.FirstOrDefaultAsync(b => b.Id == id);
 
-        if (bid is null) 
+        if (bid is null)
             return NotFound();
 
         // Security: Only the student can delete their own pending bid
-        if (bid.StudentId != userId || bid.Status != BidStatus.Pending) 
+        if (bid.StudentId != userId || bid.Status != BidStatus.Pending)
             return Forbid();
 
         db.Bids.Remove(bid);

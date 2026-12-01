@@ -25,16 +25,16 @@ public class GigsApiController(SideGigContext db) : ControllerBase
         var results = await query
             .OrderByDescending(g => g.PostedAt)
             .Take(30)
-            .Select(g => new 
-            { 
-                g.Id, 
-                g.Title, 
-                g.Category, 
-                g.Description, 
-                g.Pay, 
-                g.Location, 
-                g.Deadline, 
-                Status = g.Status.ToString() 
+            .Select(g => new
+            {
+                g.Id,
+                g.Title,
+                g.Category,
+                g.Description,
+                g.Pay,
+                g.Location,
+                g.Deadline,
+                Status = g.Status.ToString()
             })
             .ToListAsync();
 
@@ -45,16 +45,16 @@ public class GigsApiController(SideGigContext db) : ControllerBase
     public async Task<IActionResult> Get(int id)
     {
         var gig = await db.Gigs
-            .Select(g => new 
-            { 
-                g.Id, 
-                g.Title, 
-                g.Category, 
-                g.Description, 
-                g.Pay, 
-                g.Location, 
-                g.Deadline, 
-                Status = g.Status.ToString() 
+            .Select(g => new
+            {
+                g.Id,
+                g.Title,
+                g.Category,
+                g.Description,
+                g.Pay,
+                g.Location,
+                g.Deadline,
+                Status = g.Status.ToString()
             })
             .FirstOrDefaultAsync(g => g.Id == id);
 
@@ -67,15 +67,15 @@ public class GigsApiController(SideGigContext db) : ControllerBase
     {
         if (!ModelState.IsValid) return ValidationProblem(ModelState);
 
-        var gig = new Gig 
-        { 
-            Title = input.Title, 
-            Description = input.Description, 
+        var gig = new Gig
+        {
+            Title = input.Title,
+            Description = input.Description,
             Category = input.Category,
-            Pay = input.Pay, 
-            Location = input.Location, 
+            Pay = input.Pay,
+            Location = input.Location,
             Deadline = input.Deadline,
-            PosterId = User.FindFirstValue(ClaimTypes.NameIdentifier)! 
+            PosterId = User.FindFirstValue(ClaimTypes.NameIdentifier)!
         };
 
         db.Gigs.Add(gig);
@@ -92,7 +92,7 @@ public class GigsApiController(SideGigContext db) : ControllerBase
 
         var gig = await db.Gigs.FindAsync(id);
         if (gig is null) return NotFound();
-        
+
         if (gig.PosterId != User.FindFirstValue(ClaimTypes.NameIdentifier)) return Forbid();
         if (gig.Status != GigStatus.Open) return Conflict("Only open gigs can be edited.");
 
@@ -115,10 +115,10 @@ public class GigsApiController(SideGigContext db) : ControllerBase
         if (gig is null) return NotFound();
 
         if (gig.PosterId != User.FindFirstValue(ClaimTypes.NameIdentifier)) return Forbid();
-        
+
         // Check if anyone has already bid on this gig
         bool hasActivity = await db.Bids.AnyAsync(b => b.GigId == id);
-        if (gig.Status != GigStatus.Open || hasActivity) 
+        if (gig.Status != GigStatus.Open || hasActivity)
             return Conflict("This gig has activity and cannot be deleted.");
 
         db.Gigs.Remove(gig);

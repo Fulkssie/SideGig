@@ -11,7 +11,7 @@ public class University
 {
     // --- Primary Key ---
     public int Id { get; set; }
-    
+
     // --- University Details ---
 
     [Required(ErrorMessage = "A university name is required.")]

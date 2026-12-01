@@ -6,12 +6,12 @@ namespace SideGig1stRev.Models;
 /// <summary>
 /// Represents the lifecycle stage of a Gig.
 /// </summary>
-public enum GigStatus 
-{ 
-    Open, 
-    InProgress, 
-    Completed, 
-    Cancelled 
+public enum GigStatus
+{
+    Open,
+    InProgress,
+    Completed,
+    Cancelled
 }
 
 /// <summary>
@@ -23,7 +23,7 @@ public class Gig
     public int Id { get; set; }
 
     // --- Core Details ---
-    
+
     [Required(ErrorMessage = "A title is required.")]
     [StringLength(100, ErrorMessage = "Title cannot exceed 100 characters.")]
     public string Title { get; set; } = string.Empty;
@@ -58,11 +58,11 @@ public class Gig
 
     [Required]
     public string PosterId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Poster { get; set; }
 
     public string? AcceptedStudentId { get; set; }
-    
+
     public ApplicationUser? AcceptedStudent { get; set; }
 
     // --- Navigation Properties (Relationships) ---

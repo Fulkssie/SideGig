@@ -5,11 +5,11 @@ namespace SideGig1stRev.Models;
 /// <summary>
 /// Represents the moderation workflow status of a safety report.
 /// </summary>
-public enum ReportStatus 
-{ 
-    Pending, 
-    Reviewed, 
-    Resolved 
+public enum ReportStatus
+{
+    Pending,
+    Reviewed,
+    Resolved
 }
 
 /// <summary>
@@ -35,7 +35,7 @@ public class Report
 
     [Required]
     public string ReporterId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Reporter { get; set; }
 
     // --- Target of the Report (The "Subject") ---

@@ -24,8 +24,8 @@ public class AccountController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
-        var school = model.UniversityId.HasValue 
-            ? await db.Universities.FindAsync(model.UniversityId.Value) 
+        var school = model.UniversityId.HasValue
+            ? await db.Universities.FindAsync(model.UniversityId.Value)
             : null;
 
         // 1. Validation Logic
@@ -42,12 +42,12 @@ public class AccountController(
         }
 
         // 2. Create User
-        var user = new ApplicationUser 
-        { 
-            UserName = model.Email, 
-            Email = model.Email, 
-            DisplayName = model.DisplayName, 
-            UniversityId = model.UniversityId 
+        var user = new ApplicationUser
+        {
+            UserName = model.Email,
+            Email = model.Email,
+            DisplayName = model.DisplayName,
+            UniversityId = model.UniversityId
         };
 
         var result = await users.CreateAsync(user, model.Password);
@@ -59,7 +59,7 @@ public class AccountController(
         }
 
         // 3. Handle Errors
-        foreach (var error in result.Errors) 
+        foreach (var error in result.Errors)
             ModelState.AddModelError(string.Empty, error.Description);
 
         await LoadUniversities();
@@ -67,7 +67,7 @@ public class AccountController(
     }
 
     [HttpGet]
-    public IActionResult Login(string? returnUrl = null) 
+    public IActionResult Login(string? returnUrl = null)
         => View(new LoginViewModel { ReturnUrl = returnUrl });
 
     [HttpPost]
@@ -78,7 +78,7 @@ public class AccountController(
 
         var result = await signIn.PasswordSignInAsync(model.Email, model.Password, model.RememberMe, lockoutOnFailure: true);
 
-        if (result.Succeeded) 
+        if (result.Succeeded)
             return LocalRedirect(model.ReturnUrl ?? Url.Action("Index", "Home")!);
 
         ModelState.AddModelError(string.Empty, "Invalid email or password.");
@@ -93,11 +93,11 @@ public class AccountController(
         return RedirectToAction("Index", "Home");
     }
 
-    private async Task LoadUniversities() 
+    private async Task LoadUniversities()
     {
         ViewBag.Universities = new SelectList(
-            await db.Universities.OrderBy(x => x.Name).ToListAsync(), 
-            nameof(University.Id), 
+            await db.Universities.OrderBy(x => x.Name).ToListAsync(),
+            nameof(University.Id),
             nameof(University.Name)
         );
     }

@@ -2,22 +2,43 @@
 @{
     ViewData["Title"] = "Explore gigs";
 }
-<section class="page-intro"><p class="eyebrow">Find your next opportunity</p><h1>Gigs around campus<span class="accent-dot">.</span></h1><p>Small jobs, new connections, and a little extra in your pocket.</p></section>
+<section class="page-intro">
+    <p class="eyebrow">Find your next opportunity</p>
+    <h1>Gigs around campus<span class="accent-dot">.</span></h1>
+    <p>Small jobs, new connections, and a little extra in your pocket.</p>
+</section>
 <form class="filter-bar" asp-action="Index" method="get" role="search">
     <label class="visually-hidden" for="gig-search">Search gigs</label>
-    <input class="form-control search-input" id="gig-search" name="q" value="@ViewBag.Query" placeholder="Try “moving help” or “tutoring”" autocomplete="off" data-live-search />
+    <input class="form-control search-input" id="gig-search" name="q" value="@ViewBag.Query"
+           placeholder="Try “moving help” or “tutoring”" autocomplete="off" data-live-search />
     <label class="visually-hidden" for="category">Filter by category</label>
-    <select class="form-select category-select" id="category" name="category" asp-items="@(new SelectList((IEnumerable<string>)ViewBag.Categories, (string?)ViewBag.Category))"><option value="">All categories</option></select>
+    <select class="form-select category-select" id="category" name="category"
+            asp-items="@(new SelectList((IEnumerable<string>)ViewBag.Categories, (string?)ViewBag.Category))">
+        <option value="">All categories</option>
+    </select>
     <button class="btn btn-primary" type="submit">Search</button>
 </form>
 <div id="live-search-results" class="live-search-results" aria-live="polite"></div>
-<div class="d-flex justify-content-between align-items-center mb-3"><p class="result-count mb-0">@Model.Count open @(Model.Count == 1 ? "gig" : "gigs")</p><a class="text-link" asp-action="Create">+ Post a gig</a></div>
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <p class="result-count mb-0">@Model.Count open @(Model.Count == 1 ? "gig" : "gigs")</p><a class="text-link"
+                                                                                              asp-action="Create">+ Post a gig</a>
+</div>
 @if (!Model.Any())
 {
-    <div class="empty-state"><h3>No gigs match that search.</h3><p>Try another phrase or check back soon.</p><a asp-action="Index" class="btn btn-outline-dark">Clear filters</a></div>
+    <div class="empty-state">
+        <h3>No gigs match that search.</h3>
+        <p>Try another phrase or check back soon.</p><a asp-action="Index" class="btn btn-outline-dark">Clear filters</a>
+    </div>
 }
 else
 {
-    <div class="row g-3">@foreach (var gig in Model) { <div class="col-md-6 col-lg-4"><partial name="_GigCard" model="gig" /></div> }</div>
+    <div class="row g-3">@foreach (var gig in Model) {
+        <div class="col-md-6 col-lg-4">
+            <partial name="_GigCard" model="gig" />
+        </div>
+    }
+</div>
 }
-@section Scripts { <script src="~/js/gigs.js" asp-append-version="true"></script> }
+@section Scripts {
+    <script src="~/js/gigs.js" asp-append-version="true"></script>
+}

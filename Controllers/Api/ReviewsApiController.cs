@@ -21,14 +21,14 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
         var reviews = await db.Reviews
             .Where(r => r.GigId == gigId)
             .OrderByDescending(r => r.CreatedAt)
-            .Select(r => new 
-            { 
-                r.Id, 
-                r.Rating, 
-                r.Comment, 
-                r.CreatedAt, 
-                r.AuthorId, 
-                r.SubjectId 
+            .Select(r => new
+            {
+                r.Id,
+                r.Rating,
+                r.Comment,
+                r.CreatedAt,
+                r.AuthorId,
+                r.SubjectId
             })
             .ToListAsync();
 
@@ -59,24 +59,24 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
 
         // Only allow review if the gig is finished and the user was a participant
         var subjectId = userId == gig.PosterId ? gig.AcceptedStudentId : userId == gig.AcceptedStudentId ? gig.PosterId : null;
-        
-        if (gig.Status != GigStatus.Completed || subjectId is null) 
+
+        if (gig.Status != GigStatus.Completed || subjectId is null)
             return Forbid();
 
         // Prevent duplicate reviews for the same person on the same gig
         bool alreadyReviewed = await db.Reviews
             .AnyAsync(r => r.GigId == gigId && r.AuthorId == userId && r.SubjectId == subjectId);
 
-        if (alreadyReviewed) 
+        if (alreadyReviewed)
             return Conflict("You have already reviewed this participant.");
 
-        var review = new Review 
-        { 
-            GigId = gigId, 
-            AuthorId = userId, 
-            SubjectId = subjectId, 
-            Rating = input.Rating, 
-            Comment = input.Comment 
+        var review = new Review
+        {
+            GigId = gigId,
+            AuthorId = userId,
+            SubjectId = subjectId,
+            Rating = input.Rating,
+            Comment = input.Comment
         };
 
         db.Reviews.Add(review);
@@ -97,11 +97,11 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
         if (review is null) return NotFound();
 
         // Security: Only the author can edit
-        if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier)) 
+        if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
         // Business Rule: 72-hour window to edit
-        if (review.CreatedAt < DateTime.UtcNow.AddHours(-72)) 
+        if (review.CreatedAt < DateTime.UtcNow.AddHours(-72))
             return Conflict("Reviews can be edited for 72 hours after posting.");
 
         review.Rating = input.Rating;
@@ -121,12 +121,12 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
         if (review is null) return NotFound();
 
         // Security: Only the author can delete
-        if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier)) 
+        if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
         db.Reviews.Remove(review);
         await db.SaveChangesAsync();
-        
+
         return NoContent();
     }
 }

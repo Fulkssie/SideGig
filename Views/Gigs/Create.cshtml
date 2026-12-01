@@ -4,18 +4,42 @@
     var action = Model.Id.HasValue ? "Edit" : "Create";
 }
 <section class="form-page">
-    <p class="eyebrow">Share the work</p><h1>@ViewData["Title"]<span class="accent-dot">.</span></h1><p class="text-secondary">Give students the details they need to decide if it’s a fit.</p>
+    <p class="eyebrow">Share the work</p>
+    <h1>@ViewData["Title"]<span class="accent-dot">.</span></h1>
+    <p class="text-secondary">Give students the details they need to decide if it’s a fit.</p>
     <form asp-action="@action" asp-route-id="@Model.Id" method="post" class="form-panel">
         <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
-        <div class="mb-3"><label asp-for="Title" class="form-label">Gig title</label><input asp-for="Title" class="form-control" placeholder="e.g. Help move a bookshelf" /><span asp-validation-for="Title" class="text-danger"></span></div>
-        <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="5" placeholder="What needs to get done? Include useful details."></textarea><span asp-validation-for="Description" class="text-danger"></span></div>
-        <div class="row g-3">
-            <div class="col-sm-6 mb-3"><label asp-for="Category" class="form-label"></label><select asp-for="Category" class="form-select"><option>Moving</option><option>Tutoring</option><option>Errands</option><option>Pet care</option><option>Events</option><option>Creative</option><option>Other</option></select></div>
-            <div class="col-sm-6 mb-3"><label asp-for="Pay" class="form-label">Pay ($)</label><input asp-for="Pay" class="form-control" min="0" step="0.50" /><span asp-validation-for="Pay" class="text-danger"></span></div>
-            <div class="col-sm-6 mb-3"><label asp-for="Location" class="form-label"></label><input asp-for="Location" class="form-control" placeholder="Library, student center…" /><span asp-validation-for="Location" class="text-danger"></span></div>
-            <div class="col-sm-6 mb-3"><label asp-for="Deadline" class="form-label">Deadline (optional)</label><input asp-for="Deadline" class="form-control" /><span asp-validation-for="Deadline" class="text-danger"></span></div>
-        </div>
-        <div class="d-flex gap-2 mt-2"><button class="btn btn-primary" type="submit">@(Model.Id.HasValue ? "Save changes" : "Post gig")</button><a asp-action="Index" class="btn btn-light border">Cancel</a></div>
-    </form>
-</section>
-@section Scripts { <partial name="_ValidationScriptsPartial" /> }
+        <div class="mb-3"><label asp-for="Title" class="form-label">Gig title</label><input asp-for="Title"
+                                                                                                class="form-control" placeholder="e.g. Help move a bookshelf" /><span asp-validation-for="Title"
+                                                                                  class="text-danger"></span></div>
+            <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description"
+                                                                                                    class="form-control" rows="5"
+                                                                                                    placeholder="What needs to get done? Include useful details."></textarea><span
+                asp-validation-for="Description" class="text-danger"></span></div>
+                <div class="row g-3">
+                    <div class="col-sm-6 mb-3"><label asp-for="Category" class="form-label"></label><select asp-for="Category"
+                                                                                                            class="form-select">
+                        <option>Moving</option>
+                        <option>Tutoring</option>
+                        <option>Errands</option>
+                        <option>Pet care</option>
+                        <option>Events</option>
+                        <option>Creative</option>
+                        <option>Other</option>
+                    </select></div>
+                    <div class="col-sm-6 mb-3"><label asp-for="Pay" class="form-label">Pay ($)</label><input asp-for="Pay"
+                                                                                                                 class="form-control" min="0" step="0.50" /><span asp-validation-for="Pay"
+                                                                         class="text-danger"></span></div>
+                        <div class="col-sm-6 mb-3"><label asp-for="Location" class="form-label"></label><input asp-for="Location"
+                                                                                                                   class="form-control" placeholder="Library, student center…" /><span asp-validation-for="Location"
+                                                                                                class="text-danger"></span></div>
+                            <div class="col-sm-6 mb-3"><label asp-for="Deadline" class="form-label">Deadline (optional)</label><input
+                                asp-for="Deadline" class="form-control" /><span asp-validation-for="Deadline"
+                                                                                class="text-danger"></span></div>
+                            </div>
+                            <div class="d-flex gap-2 mt-2"><button class="btn btn-primary" type="submit">@(Model.Id.HasValue ? "Save changes" : "Post gig")</button><a asp-action="Index" class="btn btn-light border">Cancel</a></div>
+                        </form>
+                    </section>
+                    @section Scripts {
+                        <partial name="_ValidationScriptsPartial" />
+                    }

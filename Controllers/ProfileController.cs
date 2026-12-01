@@ -49,7 +49,7 @@ public class ProfileController(UserManager<ApplicationUser> users, SideGigContex
         if (model.UniversityId.HasValue)
         {
             var school = await db.Universities.FindAsync(model.UniversityId.Value);
-            
+
             if (school == null)
             {
                 ModelState.AddModelError(nameof(model.UniversityId), "Choose a valid campus.");
@@ -74,9 +74,9 @@ public class ProfileController(UserManager<ApplicationUser> users, SideGigContex
         var result = await users.UpdateAsync(user);
         if (!result.Succeeded)
         {
-            foreach (var error in result.Errors) 
+            foreach (var error in result.Errors)
                 ModelState.AddModelError(string.Empty, error.Description);
-            
+
             await LoadUniversities(model.UniversityId);
             return View("Index", model);
         }

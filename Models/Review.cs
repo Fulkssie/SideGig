@@ -26,18 +26,18 @@ public class Review
 
     [Required]
     public int GigId { get; set; }
-    
+
     public Gig? Gig { get; set; }
 
     [Required]
     [Display(Name = "Reviewer")]
     public string AuthorId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Author { get; set; }
 
     [Required]
     [Display(Name = "Recipient")]
     public string SubjectId { get; set; } = string.Empty;
-    
+
     public ApplicationUser? Subject { get; set; }
 }
