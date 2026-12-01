@@ -3,45 +3,37 @@
     ViewData["Title"] = "Home Page";
 }
 
-<section class="home-hero">
-    <div class="home-hero-copy">
-        <p class="eyebrow">Good things grow on campus</p>
-        <h1>A little help.<br />A little <span>extra.</span></h1>
-        <p>Find a hand when you need one, lend yours when you can, and make campus life work a little better for
-            everyone.</p>
-            <div class="hero-actions">
-                <a class="btn btn-primary" asp-controller="Gigs" asp-action="Index">Explore gigs <span
-                    aria-hidden="true">→</span></a>
-                    <a class="btn hero-secondary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
-                </div>
-            </div>
-        </section>
+<section class="home-intro">
+    <p class="eyebrow">Campus jobs</p>
+    <h1>Find short-term work around campus</h1>
+    <p>Post small jobs, find local help, and connect with other students.</p>
+    <div class="home-actions">
+        <a class="btn btn-primary" asp-controller="Gigs" asp-action="Index">Explore gigs</a>
+        <a class="btn btn-outline-primary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
+    </div>
+</section>
 
-        <section class="home-section">
-            <div class="home-section-heading">
-                <div>
-                    <p class="eyebrow">Fresh opportunities</p>
-                    <h2>Recent gigs</h2>
+<section class="home-section">
+    <div class="home-section-heading">
+        <h2>Recent gigs</h2>
+        <a class="text-link" asp-controller="Gigs" asp-action="Index">View all gigs</a>
+    </div>
+    @if (!Model.Any())
+    {
+        <div class="home-empty">
+            <p>No gigs have been posted yet.</p>
+            <a class="btn btn-primary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var gig in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <partial name="_GigCard" model="gig" />
                 </div>
-                <a class="text-link" asp-controller="Gigs" asp-action="Index">View all gigs <span
-                    aria-hidden="true">→</span></a>
-                </div>
-                @if (!Model.Any())
-                {
-                    <div class="home-empty">
-                        <p>No gigs have been posted yet. Be the first to share an opportunity.</p>
-                        <a class="btn btn-primary" asp-controller="Gigs" asp-action="Create">Post a gig</a>
-                    </div>
-                }
-                else
-                {
-                    <div class="row g-3">
-                        @foreach (var gig in Model)
-                        {
-                            <div class="col-md-6 col-lg-4">
-                                <partial name="_GigCard" model="gig" />
-                            </div>
-                        }
-                    </div>
-                }
-            </section>
+            }
+        </div>
+    }
+</section>
