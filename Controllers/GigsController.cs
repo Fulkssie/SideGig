@@ -139,7 +139,7 @@ public class GigsController(SideGigContext db) : Controller
         if (gig is null) return NotFound();
         if (gig.PosterId != User.FindFirstValue(ClaimTypes.NameIdentifier)) return Forbid();
 
-        // Logic: Cannot delete if someone has already been accepted for the gig
+        // cannot delete if someone has already been accepted for the gig
         bool hasAcceptedParticipant = await db.Bids
             .AnyAsync(b => b.GigId == id && b.Status == BidStatus.Accepted);
 

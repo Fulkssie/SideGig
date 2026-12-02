@@ -7,7 +7,9 @@ using SideGig1stRev.Models;
 
 namespace SideGig1stRev.Controllers;
 
-/// <summary>Registers, signs in, and signs out student accounts.</summary>
+/// <summary>
+/// Registers, signs in, and signs out student accounts.
+/// </summary>
 public class AccountController(
     UserManager<ApplicationUser> users,
     SignInManager<ApplicationUser> signIn,
@@ -28,7 +30,7 @@ public class AccountController(
             ? await db.Universities.FindAsync(model.UniversityId.Value)
             : null;
 
-        // 1. Validation Logic
+        // Validation
         if (model.UniversityId.HasValue && school == null)
             ModelState.AddModelError(nameof(model.UniversityId), "Choose a valid campus.");
 
@@ -41,7 +43,7 @@ public class AccountController(
             return View(model);
         }
 
-        // 2. Create User
+        // Create User
         var user = new ApplicationUser
         {
             UserName = model.Email,
@@ -58,7 +60,6 @@ public class AccountController(
             return RedirectToAction("Index", "Home");
         }
 
-        // 3. Handle Errors
         foreach (var error in result.Errors)
             ModelState.AddModelError(string.Empty, error.Description);
 

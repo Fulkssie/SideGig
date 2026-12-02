@@ -15,7 +15,7 @@ public class SideGigContext : IdentityDbContext<ApplicationUser>
     {
     }
 
-    // --- Tables (DbSets) ---
+    //db sets main 
     public DbSet<University> Universities { get; set; } = null!;
     public DbSet<Gig> Gigs { get; set; } = null!;
     public DbSet<Bid> Bids { get; set; } = null!;
@@ -28,31 +28,22 @@ public class SideGigContext : IdentityDbContext<ApplicationUser>
     /// </summary>
     protected override void OnModelCreating(ModelBuilder builder)
     {
-        // Always call base first to ensure Identity (Users/Roles) tables are created correctly
         base.OnModelCreating(builder);
 
-        // --- 1. Uniqueness Constraints ---
-        // Prevents duplicate data for critical business rules
+        // prevents duplicate data for critical business rules
         builder.Entity<University>().HasIndex(u => u.EmailDomain).IsUnique();
         builder.Entity<Bid>().HasIndex(b => new { b.GigId, b.StudentId }).IsUnique();
         builder.Entity<Review>().HasIndex(r => new { r.GigId, r.AuthorId, r.SubjectId }).IsUnique();
 
-        // --- 2. Precision & Data Types ---
-        // Ensures money is stored with exactly 2 decimal places (Standard for financial apps)
+        // Ensures money is stored with exactly 2 decimal places
         builder.Entity<Gig>().Property(g => g.Pay).HasPrecision(8, 2);
         builder.Entity<Bid>().Property(b => b.Offer).HasPrecision(8, 2);
 
-        // Converts Enums to Strings in the database (e.g., stores "Open" instead of 0)
-        // This makes the database much easier for a human to read and debug.
         builder.Entity<Gig>().Property(g => g.Status).HasConversion<string>();
         builder.Entity<Bid>().Property(b => b.Status).HasConversion<string>();
         builder.Entity<Report>().Property(r => r.Status).HasConversion<string>();
 
-        // --- 3. Relationships & Delete Behavior ---
-        // We use 'Restrict' to prevent "Cascade Delete" issues.
-        // This prevents a user from being deleted if they still have active gigs or reviews.
 
-        // Gig Ownership & Participants
         builder.Entity<Gig>()
             .HasOne(g => g.Poster)
             .WithMany(u => u.PostedGigs)

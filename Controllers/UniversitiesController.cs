@@ -6,14 +6,16 @@ using SideGig1stRev.Models;
 
 namespace SideGig1stRev.Controllers;
 
-/// <summary>Lets moderators manage campus names and student email domains.</summary>
+/// <summary>
+/// Lets moderators manage campus names and student email domains.
+/// </summary>
 [Authorize(Roles = "Moderator")]
 public class UniversitiesController(SideGigContext db) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index()
     {
-        // Include Students so the moderator can see how many are assigned to a campus
+        // include Students so the moderator can see how many are assigned to a campus
         var universities = await db.Universities
             .Include(u => u.Students)
             .OrderBy(u => u.Name)
@@ -29,7 +31,7 @@ public class UniversitiesController(SideGigContext db) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(University model)
     {
-        // Clean the domain: " @School.edu " -> "school.edu"
+        // change domain naming scheme " @School.edu " -> "school.edu"
         model.EmailDomain = model.EmailDomain.Trim().TrimStart('@').ToLowerInvariant();
 
         if (!ModelState.IsValid)
@@ -57,22 +59,20 @@ public class UniversitiesController(SideGigContext db) : Controller
     {
         if (id != model.Id) return BadRequest();
 
-        // 1. Find the existing record from the database
+        // finds the existing record from the database
         var existingCampus = await db.Universities.FindAsync(id);
         if (existingCampus is null) return NotFound();
 
-        // 2. Clean the incoming data
+        // clean the incoming data
         model.EmailDomain = model.EmailDomain.Trim().TrimStart('@').ToLowerInvariant();
 
         if (!ModelState.IsValid)
             return View(model);
 
-        // 3. Update ONLY the fields allowed to be edited
-        // This prevents overwriting metadata like CreatedAt or Relationship IDs
+        // updates ONLY the fields allowed to be edited
         existingCampus.Name = model.Name;
         existingCampus.EmailDomain = model.EmailDomain;
 
-        // 4. Save changes to the tracked entity
         await db.SaveChangesAsync();
 
         TempData["Notice"] = "University updated successfully.";
@@ -85,7 +85,7 @@ public class UniversitiesController(SideGigContext db) : Controller
         var campus = await db.Universities.FindAsync(id);
         if (campus is null) return NotFound();
 
-        // Correctly checking the Users table (ApplicationUser) for the UniversityId
+        //checking the Users table applicationUser for the UniversityId
         bool hasStudents = await db.Users.AnyAsync(u => u.UniversityId == id);
 
         if (hasStudents)

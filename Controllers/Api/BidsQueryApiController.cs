@@ -25,8 +25,7 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // We project into an anonymous object so we don't accidentally 
-        // expose sensitive data or cause circular reference errors during JSON serialization.
+        // We project into an anonymous object so we don't accidentally expose sensitive data
         var bids = await db.Bids
             .Where(b => b.StudentId == userId || b.Gig!.PosterId == userId)
             .Select(b => new
@@ -74,18 +73,17 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
     }
 
     /// <summary>
-    /// Updates the status of a bid (e.g., Student withdraws, or Poster changes status).
+    /// Updates the status of a bid (Accept, Reject, Withdraw).
+    /// Only the student can withdraw their own bid, and only the poster can accept or reject bids for their gig.
     /// </summary>
     [HttpPut("{id:int}/status")]
     public async Task<IActionResult> UpdateStatus(int id, [FromBody] BidStatusInput input)
     {
-        // 1. Validate the input status
         if (!Enum.TryParse<BidStatus>(input.Status, true, out var newStatus))
             return BadRequest("Invalid status provided.");
 
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-        // We need to include the Gig because the status change might affect the Gig (e.g., Accept)
         var bid = await db.Bids
             .Include(b => b.Gig)
             .FirstOrDefaultAsync(b => b.Id == id);
@@ -93,7 +91,6 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
         if (bid is null || bid.Gig is null)
             return NotFound();
 
-        // 2. Handle Student Withdrawal
         if (newStatus == BidStatus.Withdrawn)
         {
             // Only the student who made the bid can withdraw it, and only if it's still pending
@@ -102,7 +99,6 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
 
             bid.Status = BidStatus.Withdrawn;
         }
-        // 3. Handle Poster Actions (Accept/Reject)
         else
         {
             // Only the Gig Poster can change the status of a bid they received
@@ -159,7 +155,6 @@ public class BidsQueryApiController(SideGigContext db) : ControllerBase
         if (bid is null)
             return NotFound();
 
-        // Security: Only the student can delete their own pending bid
         if (bid.StudentId != userId || bid.Status != BidStatus.Pending)
             return Forbid();
 

@@ -45,7 +45,7 @@ public class ProfileController(UserManager<ApplicationUser> users, SideGigContex
         var user = await users.GetUserAsync(User);
         if (user is null) return Challenge();
 
-        // 1. Validate University and Email Domain
+        // validate University and email domain
         if (model.UniversityId.HasValue)
         {
             var school = await db.Universities.FindAsync(model.UniversityId.Value);
@@ -67,7 +67,7 @@ public class ProfileController(UserManager<ApplicationUser> users, SideGigContex
             return View("Index", model);
         }
 
-        // 2. Apply changes
+        // apply changes
         user.DisplayName = model.DisplayName.Trim();
         user.UniversityId = model.UniversityId;
 
@@ -84,7 +84,9 @@ public class ProfileController(UserManager<ApplicationUser> users, SideGigContex
         TempData["Notice"] = "Your profile was updated.";
         return RedirectToAction(nameof(Index));
     }
-
+    /// <summary>
+    /// Loads the list of universities for the dropdown in the profile form.
+    /// </summary>
     private async Task LoadUniversities(int? selectedId)
     {
         var universities = await db.Universities

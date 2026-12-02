@@ -20,7 +20,6 @@ public enum BidStatus
 /// </summary>
 public class Bid
 {
-    // --- Primary Key ---
     public int Id { get; set; }
 
     [Required(ErrorMessage = "An offer amount is required.")]
@@ -36,7 +35,7 @@ public class Bid
 
     public DateTime SubmittedAt { get; set; } = DateTime.UtcNow;
 
-    // --- Relationships
+    // gig connections 
     [Required]
     public int GigId { get; set; }
 

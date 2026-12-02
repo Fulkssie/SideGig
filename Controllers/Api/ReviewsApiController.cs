@@ -8,7 +8,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SideGig1stRev.Controllers.Api;
 
-/// <summary>Provides review CRUD while enforcing completed-gig participation.</summary>
+/// <summary>
+/// Provides review CRUD while enforcing completed-gig participation.
+/// </summary>
 [ApiController]
 [Route("api/gigs/{gigId:int}/reviews")]
 public class ReviewsApiController(SideGigContext db) : ControllerBase
@@ -96,11 +98,10 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
 
         if (review is null) return NotFound();
 
-        // Security: Only the author can edit
+        // Only the author can edit
         if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
-        // Business Rule: 72-hour window to edit
         if (review.CreatedAt < DateTime.UtcNow.AddHours(-72))
             return Conflict("Reviews can be edited for 72 hours after posting.");
 
@@ -120,7 +121,7 @@ public class ReviewsApiController(SideGigContext db) : ControllerBase
 
         if (review is null) return NotFound();
 
-        // Security: Only the author can delete
+        // Only the author can delete
         if (review.AuthorId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 

@@ -8,7 +8,9 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SideGig1stRev.Controllers.Api;
 
-/// <summary>Reads and sends private messages between active gig participants.</summary>
+/// <summary>
+/// Reads and sends private messages between active gig participants.
+/// </summary>
 [ApiController]
 [Route("api/gigs/{gigId:int}/messages")]
 [Authorize]
@@ -53,13 +55,13 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
 
         if (gig is null) return NotFound();
 
-        // Security check: Is the user actually part of this active gig?
+        //is the user actually part of this active gig?
         bool isParticipant = gig.Status == GigStatus.InProgress &&
                              (gig.PosterId == userId || gig.AcceptedStudentId == userId);
 
         if (!isParticipant) return Forbid();
 
-        // Determine who the recipient is (The other person in the chat)
+        //The other person in the chat
         var recipientId = userId == gig.PosterId ? gig.AcceptedStudentId : gig.PosterId;
 
         if (recipientId == null) return Conflict("No recipient found for this gig.");
@@ -94,7 +96,7 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
 
         if (message is null) return NotFound();
 
-        // Only the person who wrote the message can edit it
+        //Only the person who wrote the message can edit it
         if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 
@@ -112,7 +114,8 @@ public class MessagesApiController(SideGigContext db) : ControllerBase
 
         if (message is null) return NotFound();
 
-        // Only the sender can delete their own message
+        //Only the sender can delete their own message
+        //instagram style, no one can delete the other person's message
         if (message.SenderId != User.FindFirstValue(ClaimTypes.NameIdentifier))
             return Forbid();
 

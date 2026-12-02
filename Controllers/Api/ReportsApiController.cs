@@ -13,7 +13,9 @@ namespace SideGig1stRev.Controllers.Api;
 [Route("api/reports")]
 public class ReportsApiController(SideGigContext db) : ControllerBase
 {
-    /// <summary>Moderators only: List all reports.</summary>
+    /// <summary>
+    /// Moderators only: List all reports.
+    /// </summary>
     [Authorize(Roles = "Moderator")]
     [HttpGet]
     public async Task<IActionResult> GetAll()
@@ -38,7 +40,9 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
         return Ok(reports);
     }
 
-    /// <summary>Anyone signed in can report a gig or a user.</summary>
+    /// <summary>
+    /// Anyone signed in can report a gig or a user.
+    /// </summary>
     [Authorize]
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] ReportInput input)
@@ -66,7 +70,9 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
         return Created($"/api/reports/{report.Id}", new { report.Id, Status = report.Status.ToString() });
     }
 
-    /// <summary>Moderators or the original reporter can view a specific report.</summary>
+    /// <summary>
+    /// Moderators or the original reporter can view a specific report.
+    /// </summary>
     [Authorize]
     [HttpGet("{id:int}")]
     public async Task<IActionResult> Get(int id)
@@ -91,7 +97,9 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
         return report is null ? NotFound() : Ok(report);
     }
 
-    /// <summary>Moderators only: Update report status (e.g., to Resolved or Reviewed).</summary>
+    /// <summary>
+    /// Moderators only: Update report status (e.g., to Resolved or Reviewed).
+    /// </summary>
     [Authorize(Roles = "Moderator")]
     [HttpPut("{id:int}/status")]
     public async Task<IActionResult> UpdateStatus(int id, [FromBody] ReportStatusInput input)
@@ -108,7 +116,9 @@ public class ReportsApiController(SideGigContext db) : ControllerBase
         return NoContent();
     }
 
-    /// <summary>The reporter can delete their own pending report.</summary>
+    /// <summary>
+    /// The reporter can delete their own pending report.
+    /// </summary>
     [Authorize]
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Delete(int id)

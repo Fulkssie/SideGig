@@ -67,7 +67,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// 4. HTTP PIPELINE
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");

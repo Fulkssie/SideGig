@@ -7,7 +7,9 @@ using System.Security.Claims;
 
 namespace SideGig1stRev.Controllers;
 
-/// <summary>Files community safety reports and gives moderators a review queue.</summary>
+/// <summary>
+/// Files community safety reports and gives moderators a review queue.
+/// </summary>
 public class ReportsController(SideGigContext db) : Controller
 {
     [Authorize]
@@ -15,7 +17,7 @@ public class ReportsController(SideGigContext db) : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(int? gigId, string reason)
     {
-        // 1. Validation
+        // validation for the report input
         if (string.IsNullOrWhiteSpace(reason) || reason.Length > 500)
         {
             return BadRequest("Please enter a reason between 5 and 500 characters.");
@@ -26,7 +28,7 @@ public class ReportsController(SideGigContext db) : Controller
             return NotFound("The specified gig does not exist.");
         }
 
-        // 2. Create the report
+        // creates a new report
         var report = new Report
         {
             GigId = gigId,
@@ -37,7 +39,7 @@ public class ReportsController(SideGigContext db) : Controller
         db.Reports.Add(report);
         await db.SaveChangesAsync();
 
-        // 3. Success Handling
+        // success handling
         TempData["Notice"] = "Your report was sent to the moderation team.";
 
         // Determine where to send the user back to
@@ -65,6 +67,9 @@ public class ReportsController(SideGigContext db) : Controller
     [Authorize(Roles = "Moderator")]
     [HttpPost]
     [ValidateAntiForgeryToken]
+    /// <summary>
+    /// Marks a report as resolved
+    /// </summary>
     public async Task<IActionResult> Resolve(int id)
     {
         var report = await db.Reports.FindAsync(id);

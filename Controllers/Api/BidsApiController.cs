@@ -22,16 +22,15 @@ public class BidsApiController(SideGigContext db) : ControllerBase
     [HttpPost]
     public async Task<IActionResult> Create(int gigId, [FromBody] BidFormViewModel input)
     {
-        // 1. Validation: Check if the input data meets the Model requirements
+        //Validation
         if (!ModelState.IsValid)
             return ValidationProblem(ModelState);
 
-        // 2. Identity: Get the ID of the student making the request
+        //Identity checks
         var studentId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(studentId))
             return Unauthorized();
 
-        // 3. Business Logic: Fetch the Gig and validate state
         var gig = await db.Gigs.FindAsync(gigId);
 
         if (gig is null)
@@ -43,12 +42,11 @@ public class BidsApiController(SideGigContext db) : ControllerBase
         if (gig.PosterId == studentId)
             return Conflict(new { message = "You cannot bid on your own gig." });
 
-        // 4. Duplicate Prevention: Ensure the student hasn't already bid
         bool alreadyBidded = await db.Bids.AnyAsync(b => b.GigId == gigId && b.StudentId == studentId);
         if (alreadyBidded)
             return Conflict(new { message = "You have already submitted a bid for this gig." });
 
-        // 5. Execution: Create and save the bid
+        //Create and save the bid
         var bid = new Bid
         {
             GigId = gigId,
@@ -60,8 +58,6 @@ public class BidsApiController(SideGigContext db) : ControllerBase
         db.Bids.Add(bid);
         await db.SaveChangesAsync();
 
-        // 6. Response: Return the newly created bid info
-        // We extract the string first to ensure the anonymous object compiles correctly
         string statusString = bid.Status.ToString();
 
         return Created($"/api/gigs/{gigId}/bids/{bid.Id}", new
@@ -78,12 +74,10 @@ public class BidsApiController(SideGigContext db) : ControllerBase
     [HttpPut("{bidId:int}/accept")]
     public async Task<IActionResult> Accept(int gigId, int bidId)
     {
-        // 1. Identity: Get the ID of the person trying to accept the bid
         var posterId = User.FindFirstValue(ClaimTypes.NameIdentifier);
         if (string.IsNullOrEmpty(posterId))
             return Unauthorized();
 
-        // 2. Fetch Gig and Bids: We use .Include to get all bids in one database trip
         var gig = await db.Gigs
             .Include(g => g.Bids)
             .FirstOrDefaultAsync(g => g.Id == gigId);
@@ -91,11 +85,9 @@ public class BidsApiController(SideGigContext db) : ControllerBase
         if (gig is null)
             return NotFound(new { message = "Gig not found." });
 
-        // 3. Authorization: Only the person who posted the gig can accept bids
         if (gig.PosterId != posterId)
             return Forbid();
 
-        // 4. Business Logic: Find the bid and check if it's valid to accept
         var bid = gig.Bids.FirstOrDefault(b => b.Id == bidId);
 
         if (bid is null)
@@ -104,7 +96,6 @@ public class BidsApiController(SideGigContext db) : ControllerBase
         if (gig.Status != GigStatus.Open || bid.Status != BidStatus.Pending)
             return Conflict(new { message = "The gig or bid is no longer available for selection." });
 
-        // 5. Execution: Update status for the winner and all other pending bidders
         bid.Status = BidStatus.Accepted;
         gig.AcceptedStudentId = bid.StudentId;
         gig.Status = GigStatus.InProgress;

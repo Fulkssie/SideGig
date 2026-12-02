@@ -7,10 +7,8 @@ namespace SideGig1stRev.Models;
 /// </summary>
 public class Review
 {
-    // --- Primary Key ---
     public int Id { get; set; }
 
-    // --- Review Details ---
 
     [Required(ErrorMessage = "A rating is required.")]
     [Range(1, 5, ErrorMessage = "Rating must be between 1 and 5 stars.")]
@@ -21,8 +19,6 @@ public class Review
     public string? Comment { get; set; }
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
-
-    // --- Relationships (Foreign Keys) ---
 
     [Required]
     public int GigId { get; set; }
